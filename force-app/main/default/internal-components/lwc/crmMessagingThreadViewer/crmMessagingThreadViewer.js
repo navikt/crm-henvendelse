@@ -24,6 +24,8 @@ import CANCEL_LABEL from '@salesforce/label/c.Henvendelse_Cancel';
 import { publishToAmplitude } from 'c/amplitude';
 import LoggerUtility from 'c/loggerUtility';
 
+const PERSON_ID_FIELD = 'Thread__c.CRM_Account__r.CRM_Person__c';
+
 export default class MessagingThreadViewer extends LightningElement {
     @api thread;
     @api showClose;
@@ -60,6 +62,7 @@ export default class MessagingThreadViewer extends LightningElement {
     onresize = false; // true when in process of resizing
     mouseListenerCounter = false; // flag for detecting if onmousemove listener is set for element
     langBtnLock = false;
+    quicktextContextRecordIds = [];
 
     connectedCallback() {
         if (this.thread) {
@@ -111,7 +114,8 @@ export default class MessagingThreadViewer extends LightningElement {
 
     @wire(getRecord, {
         recordId: '$threadId',
-        fields: [ACTIVE_FIELD, REGISTERED_DATE, THREAD_TYPE]
+        fields: [ACTIVE_FIELD, REGISTERED_DATE, THREAD_TYPE],
+        optionalFields: [PERSON_ID_FIELD]
     })
     wiredThread(resp) {
         this._wiredThreadResult = resp;
@@ -121,10 +125,13 @@ export default class MessagingThreadViewer extends LightningElement {
                 this.registereddate = getFieldValue(data, REGISTERED_DATE);
                 this.threadType = getFieldValue(data, THREAD_TYPE);
                 this.isThreadClosed = !getFieldValue(data, ACTIVE_FIELD);
+                const personId = getFieldValue(data, PERSON_ID_FIELD);
+                this.quicktextContextRecordIds = personId ? [personId] : [];
             } catch (err) {
                 this.logThreadError(err, resp, 'Could not fetch active field from thread internal view');
             }
         } else if (error) {
+            this.quicktextContextRecordIds = [];
             console.error(error);
             this.logThreadError(error, resp, 'Could not fetch active field from thread internal view');
         }
