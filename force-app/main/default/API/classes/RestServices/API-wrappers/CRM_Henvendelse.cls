@@ -66,10 +66,9 @@ global class CRM_Henvendelse extends CRM_HenvendelseApiUtils implements Comparab
             }
             this.journalposter = journalPosts;
         }
-
-        if (convNote.CRM_Incorrectly_Sent__c == true) {
+        this.feilsendt = convNote.CRM_Incorrectly_Sent__c;
+        if (this.feilsendt) {
             CRM_Markering incSent = new CRM_Markering();
-            this.feilsendt = true;
             incSent.markeringstype = CRM_Markering.MARKING_TYPES.FEILSENDT.name();
             incSent.markertAv = convNote.CRM_Incorrectly_Sent_Activated_By__c;
             incSent.markertDato = formatDateTime(convNote.CRM_Incorrectly_Sent_Date__c);
@@ -132,9 +131,9 @@ global class CRM_Henvendelse extends CRM_HenvendelseApiUtils implements Comparab
             this.journalposter = journalPosts;
         }
 
-        if (thread.CRM_Incorrectly_Sent__c == true) {
+        this.feilsendt = thread.CRM_Incorrectly_Sent__c;
+        if (this.feilsendt) {
             CRM_Markering incSent = new CRM_Markering();
-            this.feilsendt = true;
             incSent.markeringstype = CRM_Markering.MARKING_TYPES.FEILSENDT.name();
             incSent.markertAv = thread.CRM_Incorrectly_Sent_Activated_By__c;
             incSent.markertDato = formatDateTime(thread.CRM_Incorrectly_Sent_Date__c);
